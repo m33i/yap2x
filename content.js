@@ -53,20 +53,23 @@ async function toggle(btn, ta) {
     stream.getTracks().forEach((t) => t.stop());
     recorder = undefined;
     btn.dataset.state = 'busy';
-    const wav = await toWav(new Blob(chunks)).catch(() => null);
-    if (!wav) {
+    try {
+      const wav = await toWav(new Blob(chunks));
+      const audio = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = () => reject(reader.error);
+        reader.readAsDataURL(wav);
+      });
+      const r = await chrome.runtime.sendMessage({ audio });
+      if (r?.error) throw new Error(r.error);
+      insert(target, r?.text);
+    } catch (e) {
+      const stale = /context invalidated/i.test(e.message);
+      alert(`yap2x: ${stale ? 'the extension was updated, reload this page (F5).' : e.message}`);
+    } finally {
       btn.dataset.state = '';
-      return alert('yap2x: could not read the recording. Try again.');
     }
-    const audio = await new Promise((resolve) => {
-      const reader = new FileReader();
-      reader.onload = () => resolve(reader.result);
-      reader.readAsDataURL(wav);
-    });
-    const r = await chrome.runtime.sendMessage({ audio }).catch((e) => ({ error: e.message }));
-    btn.dataset.state = '';
-    if (r.error) return alert(`yap2x: ${r.error}`);
-    insert(target, r.text);
   };
   recorder.start();
   btn.dataset.state = 'recording';
