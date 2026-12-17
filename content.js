@@ -36,9 +36,12 @@ async function toWav(blob) {
   return new Blob([view], { type: 'audio/wav' });
 }
 
+const STALE = 'yap2x: the extension was updated, reload this page (F5).';
+
 async function toggle(btn, ta) {
   if (btn.dataset.state === 'busy') return;
   if (recorder) return recorder.stop();
+  if (!chrome.runtime?.id) return alert(STALE);
   target = ta;
   let stream;
   try {
@@ -65,8 +68,9 @@ async function toggle(btn, ta) {
       if (r?.error) throw new Error(r.error);
       insert(target, r?.text);
     } catch (e) {
-      const stale = /context invalidated/i.test(e.message);
-      alert(`yap2x: ${stale ? 'the extension was updated, reload this page (F5).' : e.message}`);
+      // After an extension update the old script is orphaned: chrome.runtime is gone or its context is invalidated.
+      const stale = !chrome.runtime?.id || /context invalidated/i.test(e.message);
+      alert(stale ? STALE : `yap2x: ${e.message}`);
     } finally {
       btn.dataset.state = '';
     }
