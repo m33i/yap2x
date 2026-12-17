@@ -1,6 +1,6 @@
 # yap2x
 
-Dictate your posts on X. It adds a 🎙️ button next to **Post**: click it, talk, click again, and the text lands in your post.
+Dictate your posts on X. It adds a 🎙️ button to the post composer toolbar: click it, talk, click again, and the text lands in your post.
 
 ## Install
 

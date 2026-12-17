@@ -1,71 +1,63 @@
-const MIC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>';
+const MIC = '<span class="x-button-slot"><svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></g></svg></span>';
 let recorder, target;
 
-function editorFor(bar) {
-  for (let el = bar; el; el = el.parentElement) {
-    const eds = [...el.querySelectorAll('[role="textbox"][contenteditable="true"]')];
-    if (eds.length) return eds.find((e) => e.contains(document.activeElement)) ?? eds[0];
-  }
+function insert(ta, text) {
+  if (!ta?.isConnected || !text) return;
+  ta.focus();
+  // execCommand fires a real input event, so X's React state (and the Post button) updates.
+  document.execCommand('insertText', false, (/\S$/.test(ta.value.slice(0, ta.selectionStart)) ? ' ' : '') + text);
 }
 
-function insert(ed, text) {
-  if (!ed?.isConnected || !text) return;
-  ed.focus();
-  // execCommand goes through X's own editor, so its state (and the Post button) updates.
-  document.execCommand('insertText', false, (/\S$/.test(ed.innerText) ? ' ' : '') + text);
-}
-
-async function toggle(btn, bar) {
+async function toggle(btn, ta) {
   if (btn.dataset.state === 'busy') return;
-  if (!recorder) {
-    target = editorFor(bar);
-    let stream;
-    try {
-      stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-    } catch (e) {
-      return alert(`yap2x: no microphone (${e.message})`);
-    }
-    const chunks = [];
-    recorder = new MediaRecorder(stream);
-    recorder.ondataavailable = (e) => chunks.push(e.data);
-    recorder.onstop = async () => {
-      stream.getTracks().forEach((t) => t.stop());
-      recorder = undefined;
-      btn.dataset.state = 'busy';
-      const audio = await new Promise((resolve) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(reader.result);
-        reader.readAsDataURL(new Blob(chunks, { type: 'audio/webm' }));
-      });
-      const r = await chrome.runtime.sendMessage({ audio }).catch((e) => ({ error: e.message }));
-      btn.dataset.state = '';
-      if (r.error) return alert(`yap2x: ${r.error}`);
-      insert(target, r.text);
-    };
-    recorder.start();
-    btn.dataset.state = 'recording';
-    return;
+  if (recorder) return recorder.stop();
+  target = ta;
+  let stream;
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+  } catch (e) {
+    return alert(`yap2x: no microphone (${e.message})`);
   }
-  recorder.stop();
+  const chunks = [];
+  recorder = new MediaRecorder(stream);
+  recorder.ondataavailable = (e) => chunks.push(e.data);
+  recorder.onstop = async () => {
+    stream.getTracks().forEach((t) => t.stop());
+    recorder = undefined;
+    btn.dataset.state = 'busy';
+    const audio = await new Promise((resolve) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result);
+      reader.readAsDataURL(new Blob(chunks, { type: 'audio/webm' }));
+    });
+    const r = await chrome.runtime.sendMessage({ audio }).catch((e) => ({ error: e.message }));
+    btn.dataset.state = '';
+    if (r.error) return alert(`yap2x: ${r.error}`);
+    insert(target, r.text);
+  };
+  recorder.start();
+  btn.dataset.state = 'recording';
 }
 
+// X's composer: a <textarea> plus an icon row ([data-truncated-list]) followed by the
+// always-visible "who can reply" group. The mic goes into that group.
 function addButtons() {
-  for (const bar of document.querySelectorAll('[data-testid="toolBar"]')) {
-    if (bar.querySelector('.yap2x')) continue;
+  for (const ta of document.querySelectorAll('textarea')) {
+    let root = ta.parentElement;
+    while (root && !root.querySelector('[data-truncated-list]')) root = root.parentElement;
+    if (!root || root.querySelector('.yap2x')) continue;
+    const list = root.querySelector('[data-truncated-list]');
     const btn = document.createElement('button');
     btn.type = 'button';
-    btn.className = 'yap2x';
-    btn.title = 'Dictate';
+    btn.className = `${list.querySelector('button')?.className ?? ''} yap2x`;
+    btn.ariaLabel = btn.title = 'Dictate';
     btn.innerHTML = MIC;
-    btn.addEventListener('mousedown', (e) => e.preventDefault()); // keep the caret in the editor
+    btn.addEventListener('mousedown', (e) => e.preventDefault()); // keep the caret in the textarea
     btn.addEventListener('click', (e) => {
       e.stopPropagation();
-      toggle(btn, bar);
+      toggle(btn, ta);
     });
-    // Sit right before the Post button, the one element that is always visible.
-    let anchor = bar.querySelector('[data-testid^="tweetButton"]');
-    while (anchor && anchor.parentElement !== bar && anchor.parentElement.childElementCount === 1) anchor = anchor.parentElement;
-    anchor ? anchor.before(btn) : bar.append(btn);
+    (list.nextElementSibling ?? list.parentElement).append(btn);
   }
 }
 
