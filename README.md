@@ -6,7 +6,7 @@ Dictate your posts on X. It adds a 🎙️ button to the post composer toolbar: 
 
 1. Clone this repo.
 2. Open `chrome://extensions`, turn on **Developer mode**, click **Load unpacked** and pick this folder.
-3. Click the yap2x icon in the browser toolbar and paste your API key.
+3. Click the yap2x icon in the browser toolbar, pick a provider and paste your API key. The model list fills in on its own.
 
 ## Models
 

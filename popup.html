@@ -1,15 +1,61 @@
 <!doctype html>
 <meta charset="utf-8">
 <style>
-  body { width: 300px; margin: 12px; font: 13px system-ui, sans-serif; }
-  label { display: block; margin-top: 10px; font-weight: 600; }
-  input { width: 100%; box-sizing: border-box; margin-top: 4px; padding: 6px; font: inherit; }
-  p { margin: 10px 0 0; color: #666; }
-  code { word-break: break-all; }
+  :root { color-scheme: dark; }
+  body {
+    width: 320px;
+    margin: 0;
+    padding: 16px;
+    background: #000;
+    color: #e7e9ea;
+    font: 15px/20px TwitterChirp, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  header { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
+  header img { width: 36px; height: 36px; }
+  h1 { margin: 0; font-size: 20px; line-height: 24px; font-weight: 800; }
+  /* X's text fields: label inside the box, blue outline + label on focus. */
+  .field {
+    display: block;
+    margin-bottom: 12px;
+    padding: 8px 8px 6px;
+    border: 1px solid #333639;
+    border-radius: 4px;
+  }
+  .field:focus-within { border-color: #1d9bf0; box-shadow: inset 0 0 0 1px #1d9bf0; }
+  .field span { display: block; font-size: 13px; line-height: 16px; color: #71767b; }
+  .field:focus-within span { color: #1d9bf0; }
+  .field input {
+    width: 100%;
+    box-sizing: border-box;
+    margin-top: 2px;
+    padding: 0;
+    border: 0;
+    outline: 0;
+    background: none;
+    color: #e7e9ea;
+    font: inherit;
+    font-size: 17px;
+    line-height: 24px;
+  }
+  #status { min-height: 16px; margin: 0; font-size: 13px; line-height: 16px; color: #71767b; }
+  #status.error { color: #f4212e; }
+  a { color: #1d9bf0; text-decoration: none; }
+  a:hover { text-decoration: underline; }
 </style>
-<label>API URL <input id="url"></label>
-<label>API key <input id="key" type="password" autocomplete="off"></label>
-<label>Model <input id="model"></label>
-<p>Saved automatically. Default is Grok (<a href="https://console.x.ai" target="_blank">get a key</a>). Any OpenAI-style transcription URL works, e.g. <code>https://api.groq.com/openai/v1/audio/transcriptions</code>.</p>
+<header>
+  <img src="icons/icon-128.png" alt="">
+  <h1>yap2x</h1>
+</header>
+<label class="field"><span>API URL</span><input id="url" list="providers" spellcheck="false"></label>
+<datalist id="providers">
+  <option value="https://api.x.ai/v1/stt">Grok (xAI)</option>
+  <option value="https://api.cohere.com/v2/audio/transcriptions">Cohere</option>
+  <option value="https://api.groq.com/openai/v1/audio/transcriptions">Groq</option>
+  <option value="https://api.openai.com/v1/audio/transcriptions">OpenAI</option>
+</datalist>
+<label class="field"><span>API key</span><input id="key" type="password" autocomplete="off" spellcheck="false"></label>
+<label class="field"><span>Model</span><input id="model" list="models" spellcheck="false"></label>
+<datalist id="models"></datalist>
+<p id="status"></p>
 <script src="defaults.js"></script>
 <script src="popup.js"></script>

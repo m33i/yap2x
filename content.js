@@ -75,6 +75,29 @@ async function toggle(btn, ta) {
   btn.dataset.state = 'recording';
 }
 
+// Same markup classes as X's own icon tooltips, so X's CSS gives it the identical look.
+const TIP_LABELS = { '': 'Dictate', recording: 'Stop dictation', busy: 'Transcribing…' };
+let tip, tipTimer;
+
+function showTip(btn) {
+  hideTip();
+  tipTimer = setTimeout(() => {
+    tip = document.createElement('div');
+    tip.className = 'yap2x-tip rounded-[14px] bg-(--x-tooltip-bg) text-(--x-tooltip-fg) px-3 py-1.5 text-subtext2';
+    tip.textContent = TIP_LABELS[btn.dataset.state ?? ''];
+    document.body.append(tip);
+    const b = btn.getBoundingClientRect();
+    tip.style.left = `${b.left + b.width / 2 - tip.offsetWidth / 2 + scrollX}px`;
+    tip.style.top = `${b.top - tip.offsetHeight - 8 + scrollY}px`;
+  }, 500);
+}
+
+function hideTip() {
+  clearTimeout(tipTimer);
+  tip?.remove();
+  tip = undefined;
+}
+
 // X's composer: a <textarea> plus an icon row ([data-truncated-list]) followed by the
 // always-visible "who can reply" group. The mic goes into that group.
 function addButtons() {
@@ -86,13 +109,16 @@ function addButtons() {
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = `${list.querySelector('button')?.className ?? ''} yap2x`;
-    btn.ariaLabel = btn.title = 'Dictate';
+    btn.ariaLabel = 'Dictate';
     btn.innerHTML = MIC;
     btn.addEventListener('mousedown', (e) => e.preventDefault()); // keep the caret in the textarea
     btn.addEventListener('click', (e) => {
       e.stopPropagation();
+      hideTip();
       toggle(btn, ta);
     });
+    btn.addEventListener('mouseenter', () => showTip(btn));
+    btn.addEventListener('mouseleave', hideTip);
     (list.nextElementSibling ?? list.parentElement).append(btn);
   }
 }

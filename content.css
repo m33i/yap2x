@@ -2,3 +2,4 @@
 .yap2x[data-state="recording"] { color: rgb(244, 33, 46) !important; animation: yap2x-pulse 1s infinite; }
 .yap2x[data-state="busy"] { opacity: 0.5; cursor: progress; }
 @keyframes yap2x-pulse { 50% { opacity: 0.4; } }
+.yap2x-tip { position: absolute; z-index: 9999; pointer-events: none; white-space: nowrap; }
