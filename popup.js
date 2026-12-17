@@ -7,7 +7,9 @@ function status(text, error = false) {
 }
 
 // The models list lives next to the API version: .../v2/audio/transcriptions -> .../v2/models.
+let lookup = 0; // only the latest lookup may touch the UI; an older, slower one must not overwrite it
 async function loadModels() {
+  const id = ++lookup;
   const url = $('url').value.trim();
   const key = $('key').value.trim();
   const listUrl = url.replace(/(\/v\d+)\/.*$/, '$1/models');
@@ -17,8 +19,10 @@ async function loadModels() {
   status('Looking for models…');
   try {
     const res = await fetch(`${listUrl}?page_size=1000`, { headers: { Authorization: `Bearer ${key}` } });
+    if (id !== lookup) return;
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const json = await res.json();
+    if (id !== lookup) return;
     const ids = (json.data ?? json.models ?? [])
       .filter((m) => m.endpoints?.includes('transcriptions') || /transcri|whisper|stt|speech/i.test(m.id ?? m.name))
       .map((m) => m.id ?? m.name);
@@ -31,7 +35,7 @@ async function loadModels() {
     }
     status(`${ids.length} speech models available.`);
   } catch (e) {
-    status(`Could not list models (${e.message}). Check the URL and key.`, true);
+    if (id === lookup) status(`Could not list models (${e.message}). Check the URL and key.`, true);
   }
 }
 
@@ -40,7 +44,14 @@ chrome.storage.local.get(DEFAULTS).then((config) => {
     $(name).value = config[name];
     $(name).addEventListener('input', () => save(name));
   }
-  $('url').addEventListener('change', loadModels);
+  $('url').addEventListener('change', () => {
+    const preset = [...$('providers').options].find((o) => o.value === $('url').value.trim());
+    if (preset) {
+      $('model').value = preset.dataset.model;
+      save('model');
+    }
+    loadModels();
+  });
   $('key').addEventListener('change', loadModels);
   loadModels();
 });

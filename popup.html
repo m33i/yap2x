@@ -40,10 +40,10 @@
 </header>
 <label><span>API URL</span><input id="url" list="providers" spellcheck="false"></label>
 <datalist id="providers">
-  <option value="https://api.x.ai/v1/stt">Grok (xAI)</option>
-  <option value="https://api.cohere.com/v2/audio/transcriptions">Cohere</option>
-  <option value="https://api.groq.com/openai/v1/audio/transcriptions">Groq</option>
-  <option value="https://api.openai.com/v1/audio/transcriptions">OpenAI</option>
+  <option value="https://api.x.ai/v1/stt" data-model="grok-voice-transcribe-2.0">Grok (xAI)</option>
+  <option value="https://api.cohere.com/v2/audio/transcriptions" data-model="cohere-transcribe-2.0">Cohere</option>
+  <option value="https://api.groq.com/openai/v1/audio/transcriptions" data-model="whisper-large-v3-turbo">Groq</option>
+  <option value="https://api.openai.com/v1/audio/transcriptions" data-model="gpt-4o-mini-transcribe">OpenAI</option>
 </datalist>
 <label><span>API key</span><input id="key" type="password" autocomplete="off" spellcheck="false"></label>
 <label><span>Model</span><input id="model" list="models" spellcheck="false"></label>

@@ -98,17 +98,18 @@ function hideTip() {
   tip = undefined;
 }
 
-// X's composer: a <textarea> plus an icon row ([data-truncated-list]) followed by the
-// always-visible "who can reply" group. The mic goes into that group.
+// Every X composer (home, modal, quote, reply) is a [data-composer] with a <textarea>. Post/Reply is
+// its last button with a text label (icon buttons have none). The mic goes right before it.
 function addButtons() {
-  for (const ta of document.querySelectorAll('textarea')) {
-    let root = ta.parentElement;
-    while (root && !root.querySelector('[data-truncated-list]')) root = root.parentElement;
-    if (!root || root.querySelector('.yap2x')) continue;
-    const list = root.querySelector('[data-truncated-list]');
+  for (const root of document.querySelectorAll('[data-composer]')) {
+    const ta = root.querySelector('textarea');
+    if (!ta || root.querySelector('.yap2x')) continue;
+    const submit = [...root.querySelectorAll('button')].reverse().find((b) => b.textContent.trim());
+    if (!submit) continue;
+    const sample = root.querySelector('button[data-slot="xds-button"] svg')?.closest('button');
     const btn = document.createElement('button');
     btn.type = 'button';
-    btn.className = `${list.querySelector('button')?.className ?? ''} yap2x`;
+    btn.className = `${sample?.className ?? ''} yap2x`;
     btn.ariaLabel = 'Dictate';
     btn.innerHTML = MIC;
     btn.addEventListener('mousedown', (e) => e.preventDefault()); // keep the caret in the textarea
@@ -119,7 +120,7 @@ function addButtons() {
     });
     btn.addEventListener('mouseenter', () => showTip(btn));
     btn.addEventListener('mouseleave', hideTip);
-    (list.nextElementSibling ?? list.parentElement).append(btn);
+    submit.before(btn);
   }
 }
 
