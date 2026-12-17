@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>yap2x — Dictate your posts on X</title>
+<meta name="description" content="A Chrome extension that adds a mic button to X's composer. Click, talk, click again. Bring your own speech-to-text API.">
+<link rel="icon" href="icon.svg">
+<style>
+:root{--tx:#e7e9ea;--mu:#71767b;--ac:#1d9bf0;--bd:#2f3336}
+*{box-sizing:border-box}
+body{margin:0;background:#000;color:var(--tx);font:16px/1.5 TwitterChirp,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+a{color:var(--ac);text-decoration:none}a:hover{text-decoration:underline}
+:focus-visible{outline:2px solid var(--ac);outline-offset:3px;border-radius:999px}
+main,footer{max-width:680px;margin:0 auto;padding:0 20px}
+.card{background:linear-gradient(135deg,#0f0f0f,#000);border:1px solid #16181c;border-radius:16px}
+.hero{text-align:center;padding:72px 0 40px}
+.hero img{width:88px;height:88px;border-radius:20px}
+h1{font-size:44px;line-height:1.1;margin:16px 0 8px;letter-spacing:-.02em}
+.hero p{color:var(--mu);font-size:19px;margin:0 auto 28px;max-width:30em}
+.btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.btn{display:inline-block;padding:11px 26px;border-radius:999px;font-weight:700;border:1px solid var(--bd);color:var(--tx)}
+.btn.p{background:var(--tx);color:#0f1419;border-color:var(--tx)}
+.btn:hover{text-decoration:none;opacity:.88}
+/* composer */
+.demo{position:relative;margin:24px 0 56px;border:1px solid rgba(255,255,255,.08);border-radius:16px;overflow:hidden;background:#000}
+.tabs{display:flex;height:53px;border-bottom:1px solid rgba(255,255,255,.08);color:#71767b;font-weight:700;font-size:15px}
+.tab{flex:1;display:grid;place-items:center;position:relative}
+.tab.on{color:#e7e9ea}
+.tab.on::after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;border-radius:9999px;background:#e7e9ea}
+.tab.plus{flex:none;width:56px;color:#e7e9ea}.tab.plus svg{margin:0}
+.tab svg{width:18px;height:18px;vertical-align:-4px;margin-left:6px;fill:currentColor}
+.comp{display:flex;gap:12px;padding:12px 16px 12px}
+.av{flex:none;width:40px;height:40px;border-radius:50%;object-fit:cover}
+.box{flex:1;min-width:0}
+.ta{overflow:hidden;padding:12px 0 0;font-size:20px;line-height:27px;word-wrap:break-word;color:#e7e9ea}
+.ta .ph{color:#71767b}
+.caret{display:inline-block;width:2px;height:1.1em;background:var(--ac);vertical-align:text-bottom;margin-left:1px;animation:bl 1s steps(1) infinite}
+@keyframes bl{50%{opacity:0}}
+.w{display:inline;animation:wi .22s ease-out both}
+@keyframes wi{from{opacity:0;filter:blur(4px)}to{opacity:1;filter:none}}
+.bar{display:flex;align-items:center;margin-top:12px}
+.tl{display:flex;align-items:center;margin-left:-8px;flex:1;min-width:0}
+.ic{flex:none;width:36px;height:36px;display:grid;place-items:center;color:#e7e9ea;border-radius:50%;font-size:20px;transition:color .2s,background .2s}
+.ic svg{width:1em;height:1em;display:block}
+.x-button-slot{display:grid;place-items:center;width:1em;height:1em}
+#mic{font-size:22px}
+.ic.hv{background:rgba(231,233,234,.1)}
+.lk{color:#71767b}
+.vd{width:1px;height:24px;background:#2f3336;margin:0 4px 0 5px}
+#mic.rec{color:#f4212e;background:rgba(244,33,46,.1);animation:pl 1.1s ease-out infinite}
+@keyframes pl{0%{box-shadow:0 0 0 0 rgba(244,33,46,.45)}100%{box-shadow:0 0 0 12px rgba(244,33,46,0)}}
+.post{margin-left:10px;height:36px;padding:0 16px;display:grid;place-items:center;border-radius:9999px;font-weight:700;font-size:15px;background:#b2b3b4;color:#0f1419;transition:background .25s}
+.post.on{background:#eff3f4}
+.tip{position:absolute;background:#b2b2b2;color:#000;font-size:13px;line-height:16px;padding:6px 12px;border-radius:14px;opacity:0;transition:opacity .15s;pointer-events:none;white-space:nowrap;z-index:3}
+.tip.on{opacity:1}
+.cur{position:absolute;left:0;top:0;width:26px;height:26px;opacity:0;pointer-events:none;z-index:4;transition:opacity .35s;will-change:transform;filter:drop-shadow(0 2px 3px rgba(0,0,0,.6))}
+.cur svg{position:absolute;left:0;top:0;width:26px;height:26px;transform-origin:4.3px 2.2px}
+.cur .hand{display:none;left:-6.5px}
+.cur.hand .hand{display:block;transform-origin:10.8px 2.2px}
+.cur.hand .arrow{display:none}
+.cur.click svg{animation:ck .25s}
+.rip{position:absolute;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;border:2px solid rgba(255,255,255,.55);pointer-events:none;z-index:3;animation:rp .55s ease-out forwards}
+@keyframes rp{from{transform:scale(.2);opacity:1}to{transform:scale(1);opacity:0}}
+.post.press{transform:scale(.95)}
+.post{transition:background .25s,transform .12s}
+@keyframes ck{50%{transform:scale(.88)}}
+/* steps */
+h2{font-size:24px;margin:0 0 16px}
+ol{list-style:none;margin:0;padding:0;display:grid;gap:12px;counter-reset:s}
+li{counter-increment:s;padding:16px 20px 16px 84px;position:relative;min-height:84px;display:flex;flex-direction:column;justify-content:center}
+li::before{content:counter(s);position:absolute;left:0;top:0;bottom:0;width:84px;display:flex;align-items:center;justify-content:center;font-size:44px;line-height:1;font-weight:800;letter-spacing:-.04em;color:#e7e9ea;opacity:.9}
+li b{display:block}li span{color:var(--mu)}
+code{background:#16181c;padding:1px 6px;border-radius:6px;font-size:.9em;color:var(--tx)}
+.note{color:var(--mu);margin:16px 0 0;font-size:15px}
+footer{color:var(--mu);text-align:center;padding:56px 20px 40px;font-size:15px}
+footer a{color:var(--mu)}footer a:hover{color:var(--tx)}
+@media(max-width:520px){h1{font-size:34px}.hero{padding-top:48px}.hero p{font-size:17px}.ta{font-size:18px}li{padding-left:64px}li::before{width:64px;font-size:38px}.t3,.t4,.t5,.vd,.lk{display:none}}
+</style>
+</head>
+<body>
+<main>
+<section class="hero">
+  <img src="icon.svg" alt="yap2x icon" width="88" height="88">
+  <h1>yap2x</h1>
+  <p>Dictate your posts on X. Bring your own model.</p>
+  <div class="btns">
+    <a class="btn p" href="https://github.com/m33i/yap2x/releases/latest">Download</a>
+    <a class="btn" href="https://github.com/m33i/yap2x">GitHub</a>
+  </div>
+</section>
+
+<section class="demo" id="demo" aria-label="Animated demo of the yap2x mic button in the X composer">
+  <div class="tabs"><div class="tab on"><span>For you<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.543 8.96l1.414-1.42L12 14.59l7.043-7.05 1.414 1.42L12 17.41 3.543 8.96z"/></svg></span></div><div class="tab">Following</div><div class="tab plus"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 11V4h2v7h7v2h-7v7h-2v-7H4v-2z"/></svg></div></div>
+  <div class="comp">
+    <img class="av" src="avatar.jpg" alt="" width="40" height="40">
+    <div class="box">
+      <div class="ta" id="ta" aria-live="off"></div>
+      <div class="bar">
+        <div class="tl"><span class="ic t0" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M15 7a2 2 0 1 1 0 4 2 2 0 0 1 0-4"></path><path fill-rule="evenodd" d="M14.1 2.5q1.65-.02 2.7.06c.74.06 1.38.18 1.97.48a5 5 0 0 1 2.19 2.19c.3.6.42 1.23.48 1.96q.08 1.06.06 2.71v4.2q.02 1.65-.06 2.7a5 5 0 0 1-.48 1.97 5 5 0 0 1-2.19 2.19c-.6.3-1.23.42-1.96.48q-1.06.08-2.71.06H9.9q-1.65.02-2.7-.06a5 5 0 0 1-1.97-.48 5 5 0 0 1-2.19-2.19c-.3-.6-.42-1.23-.48-1.96q-.07-1.06-.06-2.71V9.9q-.02-1.65.06-2.7c.06-.74.18-1.38.48-1.97a5 5 0 0 1 2.19-2.19c.6-.3 1.23-.42 1.96-.48q1.06-.07 2.71-.06zM4.5 15.44q.01.7.05 1.2c.05.61.14.96.28 1.22a3 3 0 0 0 1.3 1.31c.27.14.62.23 1.22.28.62.05 1.41.05 2.55.05h5.18l-7.12-7.13zM9.9 4.5c-1.14 0-1.93 0-2.55.05-.6.05-.95.14-1.21.28a3 3 0 0 0-1.31 1.3 3 3 0 0 0-.28 1.22c-.05.62-.05 1.41-.05 2.55v2.87l3.54-3.14 9.63 9.63.2-.09a3 3 0 0 0 1.3-1.3c.14-.27.23-.62.28-1.22.05-.62.05-1.41.05-2.55V9.9c0-1.14 0-1.93-.05-2.55a3 3 0 0 0-.28-1.21 3 3 0 0 0-1.3-1.31 3 3 0 0 0-1.22-.28c-.62-.05-1.41-.05-2.55-.05z" clip-rule="evenodd"></path></svg></span><span class="ic t1" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8.62 9.25c.77 0 1.54.34 2.05.95l-1.03.85a1.6 1.6 0 0 0-1.02-.43A1.4 1.4 0 0 0 7.26 12c0 .77.6 1.37 1.36 1.38.26 0 .51-.1.68-.18v-.51H8.28v-1.03h2.39v2.14c-.51.6-1.2.95-2.05.95A2.7 2.7 0 0 1 5.9 12a2.7 2.7 0 0 1 2.72-2.75m4.51 5.5H11.7v-5.5h1.44zm4.77-5.5v1.46h-2.3v.86h1.7v1.46h-1.7v1.72h-1.44v-5.5z"></path><path fill-rule="evenodd" d="M14.1 2.5q1.65-.02 2.7.06c.74.06 1.38.18 1.97.48a5 5 0 0 1 2.19 2.19c.3.6.42 1.23.48 1.96q.08 1.06.06 2.71v4.2q.02 1.65-.06 2.7a5 5 0 0 1-.48 1.97 5 5 0 0 1-2.19 2.19c-.6.3-1.23.42-1.96.48q-1.06.08-2.71.06H9.9q-1.65.02-2.7-.06a5 5 0 0 1-1.97-.48 5 5 0 0 1-2.19-2.19c-.3-.6-.42-1.23-.48-1.96q-.07-1.06-.06-2.71V9.9q-.02-1.65.06-2.7c.06-.74.18-1.38.48-1.97a5 5 0 0 1 2.19-2.19c.6-.3 1.23-.42 1.96-.48q1.06-.07 2.71-.06zm-4.2 2c-1.14 0-1.93 0-2.55.05-.6.05-.95.14-1.21.28a3 3 0 0 0-1.31 1.3 3 3 0 0 0-.28 1.22c-.05.62-.05 1.41-.05 2.55v4.2c0 1.14 0 1.93.05 2.55.05.6.14.95.28 1.21a3 3 0 0 0 1.3 1.31c.27.14.62.23 1.22.28.62.05 1.41.05 2.55.05h4.2c1.14 0 1.93 0 2.55-.05.6-.05.95-.14 1.21-.28a3 3 0 0 0 1.31-1.3c.14-.27.23-.62.28-1.22.05-.62.05-1.41.05-2.55V9.9c0-1.14 0-1.93-.05-2.55a3 3 0 0 0-.28-1.21 3 3 0 0 0-1.3-1.31 3 3 0 0 0-1.22-.28c-.62-.05-1.41-.05-2.55-.05z" clip-rule="evenodd"></path></svg></span><span class="ic t2" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m8.69 13.45.21.37a3.7 3.7 0 0 0 3.1 1.65 3.7 3.7 0 0 0 3.31-2.01l1.38.58-.24.55A5 5 0 0 1 12 17.28a5 5 0 0 1-4.69-3.23zM9.25 8c.83 0 1.5.8 1.5 1.9s-.67 1.85-1.5 1.85-1.5-.75-1.5-1.85S8.42 8 9.25 8m5.5 0c.83 0 1.5.8 1.5 1.9s-.67 1.85-1.5 1.85-1.5-.75-1.5-1.85.67-1.9 1.5-1.9"></path><path fill-rule="evenodd" d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20m0 2a8 8 0 1 0 0 16 8 8 0 0 0 0-16" clip-rule="evenodd"></path></svg></span><span class="ic t3" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M6 13a4 4 0 1 1 0 8 4 4 0 0 1 0-8m0 1.8a2.2 2.2 0 1 0 0 4.4 2.2 2.2 0 0 0 0-4.4" clip-rule="evenodd"></path><path d="M22 18H12v-2h10zM6 5.7a1.3 1.3 0 1 1 0 2.6 1.3 1.3 0 0 1 0-2.6"></path><path fill-rule="evenodd" d="M6 3a4 4 0 1 1 0 8 4 4 0 0 1 0-8m0 1.8a2.2 2.2 0 1 0 0 4.4 2.2 2.2 0 0 0 0-4.4" clip-rule="evenodd"></path><path d="M22 8H12V6h10z"></path></svg></span><span class="ic t4" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m17.3 15.17 1.77 1.76-1.14 1.14-2.23-2.24V13h1.6z"></path><path fill-rule="evenodd" d="M16.5 9a6.5 6.5 0 1 1 0 13 6.5 6.5 0 0 1 0-13m0 2a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9" clip-rule="evenodd"></path><path d="M8 3.5h8V2h2v1.5h3.5V8h-2V5.5h-15V8H9v2H4.5v4.5c0 1.47.01 1.98.13 2.37a3 3 0 0 0 2 2c.39.12.9.13 2.37.13v2c-1.32 0-2.2.01-2.95-.21a5 5 0 0 1-3.34-3.34c-.22-.74-.21-1.63-.21-2.95v-11H6V2h2z"></path></svg></span><span class="ic t5" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></span><span class="vd"></span><span class="ic lk"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13 16.5h-2V12h2z"></path><path fill-rule="evenodd" d="M12 1.5c1.44 0 2.74.6 3.65 1.58l-1.46 1.37A3 3 0 0 0 9 6.5V7h6.5a5 5 0 0 1 5 5v4.5a5 5 0 0 1-5 5h-7a5 5 0 0 1-5-4.74V12A5 5 0 0 1 7 7.23V6.5a5 5 0 0 1 5-5M8.5 9a3 3 0 0 0-3 3v4.65a3 3 0 0 0 3 2.85h7a3 3 0 0 0 3-3V12a3 3 0 0 0-3-3z" clip-rule="evenodd"></path></svg></span></div>
+        <span class="ic" id="mic"><span class="x-button-slot"><svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></g></svg></span></span>
+        <span class="post" id="post">Post</span>
+      </div>
+    </div>
+  </div>
+  
+  <div class="tip" id="tip">Dictate</div>
+  <div class="cur" id="cur"><svg class="arrow" viewBox="0 0 24 24"><path d="M4 2l15 9-6.5 1.5L9.5 19z" fill="#fff" stroke="#111" stroke-width="1.2" stroke-linejoin="round"/></svg><svg class="hand" viewBox="0 0 24 24"><path d="M8.5 3.5C8.5 2.6 9.2 2 10 2s1.5.6 1.5 1.5v6c.3-.5.9-.8 1.5-.8.9 0 1.5.5 1.7 1.1.3-.3.8-.5 1.3-.5 1 0 1.5.7 1.7 1.5.3-.2.7-.3 1.1-.3 1 0 1.7.8 1.7 1.8V16c0 2.5-1.5 4.500-2 6h-7c-1-1.500-2.500-3.500-4-5.500L4.200 12c-.4-.6-.2-1.300.4-1.600.6-.4 1.400-.2 1.900.4l2 2.200z" fill="#fff" stroke="#111" stroke-width="1.2" stroke-linejoin="round"/></svg></div>
+</section>
+
+<section>
+  <h2>How it works</h2>
+  <ol>
+    <li class="card"><b>Download and unzip</b><span>Grab the latest release and unzip it somewhere permanent.</span></li>
+    <li class="card"><b>Load it in Chrome</b><span>Open <code>chrome://extensions</code>, turn on Developer mode, click Load unpacked and pick the folder.</span></li>
+    <li class="card"><b>Add your API key</b><span>Click the yap2x icon and paste your key. Grok by default; Cohere, Groq, OpenAI or any OpenAI-style transcription URL work too.</span></li>
+  </ol>
+  <p class="note">Your key stays in your browser. Audio goes straight to the provider you choose.</p>
+</section>
+</main>
+<footer>MIT · <a href="https://github.com/m33i/yap2x">GitHub</a> · by <a href="https://x.com/buildingprivate">@buildingprivate</a></footer>
+
+<script>
+const $=id=>document.getElementById(id),demo=$('demo'),ta=$('ta'),mic=$('mic'),post=$('post'),tip=$('tip'),cur=$('cur');
+const tweets=[
+"Cena de founders esta noche: ocho tíos hablando de “construir en público” mientras nadie tiene un solo cliente. Yo traigo el vino y la ronda seed.",
+"Mi startup no tiene product-market fit, pero el Notion está precioso y ya vamos por la tercera reorganización del roadmap. Estamos en ello.",
+"Hoy he refactorizado todo el código para ahorrar tres líneas. Tardé nueve horas. Cero IA, solo Stack Overflow y ansiedad. Así se programa, señores."];
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const caret=document.createElement('span');caret.className='caret';
+const inn=document.createElement('div');ta.appendChild(inn);
+let cx=0,cy=0;
+function reserve(){let m=27;for(const t of tweets){inn.innerHTML='';inn.textContent=t;m=Math.max(m,inn.offsetHeight)}inn.innerHTML='';ta.style.height=m+12+'px'}
+function grow(){}
+function placeholder(){inn.innerHTML='<span class="ph">What’s happening?</span>';inn.style.opacity=1}
+function addWord(w,animate){const sp=document.createElement('span');sp.className=animate?'w':'';sp.textContent=w+' ';inn.appendChild(sp);inn.appendChild(caret);grow()}
+function at(el,dx=.5,dy=.5){const d=demo.getBoundingClientRect(),r=el.getBoundingClientRect();return [r.left-d.left+r.width*dx,r.top-d.top+r.height*dy]}
+function move(x,y){cx=x;cy=y;cur.style.transform=`translate(${x}px,${y}px)`}
+function jump(x,y){cur.classList.remove('hand');move(x,y)}
+function glide(x,y,dur){return new Promise(res=>{const x0=cx,y0=cy,dx=x-x0,dy=y-y0,L=Math.hypot(dx,dy)||1,k=Math.min(.12*L,40),nx=-dy/L*k,ny=dx/L*k,t0=performance.now();
+const e=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+(function f(now){const t=Math.min(1,(now-t0)/dur),p=e(t),a=Math.sin(Math.PI*p)*1;move(x0+dx*p+nx*a,y0+dy*p+ny*a);t<1?requestAnimationFrame(f):(move(x,y),cur.classList.add('hand'),res())})(t0)})}
+const vis=on=>cur.style.opacity=on?1:0;
+async function click(){cur.classList.add('click');const r=document.createElement('span');r.className='rip';r.style.left=cx+4+'px';r.style.top=cy+3+'px';demo.appendChild(r);setTimeout(()=>r.remove(),600);await sleep(250);cur.classList.remove('click')}
+function setTip(on){if(on){const r=mic.getBoundingClientRect(),d=demo.getBoundingClientRect();tip.style.left=Math.max(4,r.left-d.left+r.width/2-tip.offsetWidth/2)+'px';tip.style.top=r.top-d.top-8-tip.offsetHeight+'px'}tip.classList.toggle('on',on);mic.classList.toggle('hv',on)}
+function final(){inn.innerHTML='';tweets[0].split(' ').forEach(w=>addWord(w,false));caret.remove();mic.classList.remove('rec');post.classList.add('on')}
+async function loop(){
+  for(let n=0;;n++){
+    const words=tweets[n%tweets.length].split(' ');
+    placeholder();mic.classList.remove('rec');post.classList.remove('on');
+    const d=demo.getBoundingClientRect();jump(d.width-80,d.height-40);vis(0);await sleep(700);
+    vis(1);await sleep(300);
+    const [mx,my]=at(mic,.6,.62);await glide(mx,my,1700);
+    setTip(true);await sleep(1000);
+    await click();setTip(false);vis(0);mic.classList.remove('hv');mic.classList.add('rec');await sleep(500);
+    inn.innerHTML='';inn.appendChild(caret);
+    for(const w of words){addWord(w,true);await sleep(110+Math.random()*120+(/[:.]$/.test(w)?200:0))}
+    await sleep(900);
+    const [sx,sy]=at(mic,.6,.62);jump(sx+34,sy+26);vis(1);await glide(sx,sy,900);await sleep(350);
+    await click();mic.classList.remove('rec');post.classList.add('on');caret.remove();await sleep(900);
+    const [px,py]=at(post,.6,.6);await glide(px,py,1300);await sleep(300);
+    post.classList.add('press');await click();await sleep(150);post.classList.remove('press');vis(0);
+    inn.style.transition='opacity .45s ease-in,transform .45s ease-in';inn.style.opacity=0;inn.style.transform='translateY(-16px)';post.classList.remove('on');await sleep(700);
+    inn.style.transition='none';inn.style.transform='';placeholder();await sleep(900);
+  }
+}
+reserve();addEventListener('resize',()=>{if(!inn.querySelector('.w'))reserve()});
+if(matchMedia('(prefers-reduced-motion:reduce)').matches)final();else loop();
+</script>
+</body>
+</html>
