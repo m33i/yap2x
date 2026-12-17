@@ -1,0 +1,20 @@
+.yap2x {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  margin-right: 8px;
+  padding: 0;
+  border: 0;
+  border-radius: 9999px;
+  background: none;
+  color: rgb(29, 155, 240);
+  cursor: pointer;
+}
+.yap2x:hover { background: rgba(29, 155, 240, 0.1); }
+.yap2x svg { width: 20px; height: 20px; }
+.yap2x[data-state="recording"] { color: rgb(244, 33, 46); animation: yap2x-pulse 1s infinite; }
+.yap2x[data-state="busy"] { opacity: 0.5; cursor: progress; }
+@keyframes yap2x-pulse { 50% { opacity: 0.4; } }

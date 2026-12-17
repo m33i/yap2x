@@ -1,0 +1,15 @@
+<!doctype html>
+<meta charset="utf-8">
+<style>
+  body { width: 300px; margin: 12px; font: 13px system-ui, sans-serif; }
+  label { display: block; margin-top: 10px; font-weight: 600; }
+  input { width: 100%; box-sizing: border-box; margin-top: 4px; padding: 6px; font: inherit; }
+  p { margin: 10px 0 0; color: #666; }
+  code { word-break: break-all; }
+</style>
+<label>API URL <input id="url"></label>
+<label>API key <input id="key" type="password" autocomplete="off"></label>
+<label>Model <input id="model"></label>
+<p>Saved automatically. Default is Grok (<a href="https://console.x.ai" target="_blank">get a key</a>). Any OpenAI-style transcription URL works, e.g. <code>https://api.groq.com/openai/v1/audio/transcriptions</code>.</p>
+<script src="defaults.js"></script>
+<script src="popup.js"></script>

@@ -1,0 +1,17 @@
+{
+  "manifest_version": 3,
+  "name": "yap2x",
+  "version": "0.1.0",
+  "description": "Dictate posts on X with any speech-to-text API.",
+  "permissions": ["storage"],
+  "host_permissions": ["<all_urls>"],
+  "background": { "service_worker": "background.js" },
+  "action": { "default_popup": "popup.html" },
+  "content_scripts": [
+    {
+      "matches": ["https://x.com/*", "https://twitter.com/*"],
+      "js": ["content.js"],
+      "css": ["content.css"]
+    }
+  ]
+}
