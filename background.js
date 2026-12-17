@@ -9,7 +9,8 @@ async function transcribe(audio) {
   }
   const form = new FormData();
   form.append('model', model);
-  form.append('file', await (await fetch(audio)).blob(), 'audio.webm'); // file last: xAI requires it
+  if (url.includes('cohere.com')) form.append('language', 'auto'); // required by Cohere; others reject "auto"
+  form.append('file', await (await fetch(audio)).blob(), 'audio.wav'); // file last: xAI and Cohere require it
   const res = await fetch(url, { method: 'POST', headers: { Authorization: `Bearer ${key}` }, body: form });
   if (!res.ok) throw new Error(`${res.status} ${(await res.text()).slice(0, 300)}`);
   return (await res.json()).text?.trim() ?? '';

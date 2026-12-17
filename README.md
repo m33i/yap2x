@@ -17,7 +17,8 @@ The default is Grok (`https://api.x.ai/v1/stt`, model `grok-voice-transcribe-2.0
 | Grok (xAI) | `https://api.x.ai/v1/stt` | `grok-voice-transcribe-2.0` |
 | Groq | `https://api.groq.com/openai/v1/audio/transcriptions` | `whisper-large-v3-turbo` |
 | OpenAI | `https://api.openai.com/v1/audio/transcriptions` | `gpt-4o-mini-transcribe` |
+| Cohere | `https://api.cohere.com/v2/audio/transcriptions` | `cohere-transcribe-2.0` |
 
-Your key stays in the browser (`chrome.storage.local`). Audio is only sent to the URL you set.
+Audio is sent as 16 kHz mono WAV. Your key stays in the browser (`chrome.storage.local`). Audio is only sent to the URL you set.
 
 MIT license.
