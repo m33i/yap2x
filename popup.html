@@ -41,13 +41,14 @@
 <label><span>API URL</span><input id="url" list="providers" spellcheck="false"></label>
 <datalist id="providers">
   <option value="https://api.x.ai/v1/stt" data-model="grok-voice-transcribe-2.0">Grok (xAI)</option>
-  <option value="https://api.cohere.com/v2/audio/transcriptions" data-model="cohere-transcribe-2.0">Cohere</option>
-  <option value="https://api.groq.com/openai/v1/audio/transcriptions" data-model="whisper-large-v3-turbo">Groq (Whisper)</option>
-  <option value="https://api.openai.com/v1/audio/transcriptions" data-model="gpt-transcribe">OpenAI</option>
-  <option value="https://api.together.ai/v1/audio/transcriptions" data-model="nvidia/parakeet-tdt-0.6b-v3">Together (Parakeet)</option>
-  <option value="https://api.elevenlabs.io/v1/speech-to-text" data-model="scribe_v2">ElevenLabs</option>
-  <option value="https://api.deepgram.com/v1/listen" data-model="nova-3">Deepgram</option>
+  <option value="https://api.elevenlabs.io/v1/speech-to-text" data-model="scribe_v3">ElevenLabs Scribe</option>
+  <option value="https://api.mistral.ai/v1/audio/transcriptions" data-model="voxtral-mini-transcribe-3">Mistral Voxtral</option>
   <option value="https://api.assemblyai.com/v2/transcript" data-model="assemblyai-stt-3-7">AssemblyAI</option>
+  <option value="https://api.openai.com/v1/audio/transcriptions" data-model="gpt-transcribe">OpenAI</option>
+  <option value="https://api.together.ai/v1/audio/transcriptions" data-model="nvidia/parakeet-tdt-0.6b-v3">NVIDIA Parakeet (Together)</option>
+  <option value="https://api.groq.com/openai/v1/audio/transcriptions" data-model="whisper-large-v3-turbo">Whisper (Groq)</option>
+  <option value="https://api.cohere.com/v2/audio/transcriptions" data-model="cohere-transcribe-2.0">Cohere</option>
+  <option value="https://api.deepgram.com/v1/listen" data-model="nova-3">Deepgram</option>
 </datalist>
 <label><span>API key</span><input id="key" type="password" autocomplete="off" spellcheck="false"></label>
 <label><span>Model</span><input id="model" list="models" spellcheck="false"></label>
