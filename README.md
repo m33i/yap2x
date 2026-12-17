@@ -24,6 +24,8 @@ The popup has three fields: API URL, API key and model. Grok is the default.
 | OpenAI | `https://api.openai.com/v1/audio/transcriptions` | `gpt-4o-mini-transcribe` |
 | Cohere | `https://api.cohere.com/v2/audio/transcriptions` | `cohere-transcribe-2.0` |
 
+Tested end to end with Cohere. The others are set up from their API docs; if one fails, the error shows on screen. Please open an issue with it.
+
 Audio is sent as 16 kHz mono WAV. Your key stays in the browser (`chrome.storage.local`). Audio is only sent to the URL you set.
 
 MIT license.
