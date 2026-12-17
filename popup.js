@@ -28,7 +28,7 @@ async function loadModels() {
     const list = Array.isArray(json) ? json : json.stt ?? json.data ?? json.models ?? [];
     const name = (m) => m.canonical_name ?? m.id ?? m.name ?? m.model_id;
     const ids = [...new Set(list
-      .filter((m) => json.stt || m.endpoints?.includes('transcriptions') || /transcri|whisper|stt|speech|scribe/i.test(name(m)))
+      .filter((m) => json.stt || m.endpoints?.includes('transcriptions') || /transcri|whisper|stt|speech|scribe|parakeet|asr/i.test(name(m)))
       .map(name))];
     $('models').replaceChildren(...ids.map((id) => new Option(id, id)));
     if (!ids.length) return status('This API does not list speech models. Type the model name.');

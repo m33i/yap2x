@@ -20,8 +20,9 @@ The popup has three fields: API URL, API key and model. Grok is the default.
 | Provider | API URL | Model |
 |---|---|---|
 | Grok (xAI) | `https://api.x.ai/v1/stt` | `grok-voice-transcribe-2.0` |
-| Groq | `https://api.groq.com/openai/v1/audio/transcriptions` | `whisper-large-v3-turbo` |
-| OpenAI | `https://api.openai.com/v1/audio/transcriptions` | `gpt-4o-mini-transcribe` |
+| Groq (Whisper) | `https://api.groq.com/openai/v1/audio/transcriptions` | `whisper-large-v3-turbo` |
+| OpenAI | `https://api.openai.com/v1/audio/transcriptions` | `gpt-transcribe` |
+| Together (NVIDIA Parakeet) | `https://api.together.ai/v1/audio/transcriptions` | `nvidia/parakeet-tdt-0.6b-v3` |
 | Cohere | `https://api.cohere.com/v2/audio/transcriptions` | `cohere-transcribe-2.0` |
 | ElevenLabs | `https://api.elevenlabs.io/v1/speech-to-text` | `scribe_v2` |
 | Deepgram | `https://api.deepgram.com/v1/listen` | `nova-3` |
